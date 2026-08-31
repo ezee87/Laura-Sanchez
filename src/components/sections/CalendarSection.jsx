@@ -3,8 +3,10 @@ import { useGsapReveal } from "../../hooks/useGsapReveal.js";
 
 export function CalendarSection({ variant = "A" }) {
   const scope = useGsapReveal();
-  const separator = calendar.iframeSrc.includes("?") ? "&" : "?";
-  const iframeSrc = `${calendar.iframeSrc}${separator}landing_variant=${variant}`;
+  const calendarUrl = new URL(calendar.iframeSrc);
+  calendarUrl.searchParams.set("embed", "true");
+  calendarUrl.searchParams.set("landing_variant", variant);
+  const iframeSrc = calendarUrl.toString();
 
   return (
     <section className="calendar" id={CALENDAR_ID} ref={scope} aria-label="Agendá tu llamada">
