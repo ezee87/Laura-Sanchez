@@ -181,9 +181,6 @@ export const calendar = {
   ],
   avatar: "/assets/laura/Laura_2.webp",
   avatarAlt: "Laura Sánchez",
-  iframeSrc: "https://links.iqautomated.io/widget/booking/F5hf5skpjw7RN7blBQA9",
-  iframeId: "F5hf5skpjw7RN7blBQA9_1782680831657",
-  embedScript: "https://links.iqautomated.io/js/form_embed.js",
 };
 
 export const aboutLaura = {
