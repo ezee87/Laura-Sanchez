@@ -19,8 +19,10 @@ export function Stats() {
   useGSAP(
     () => {
       const numbers = gsap.utils.toArray(".stat__number");
+      const inner = scope.current.querySelector(".stats__inner");
 
       if (reduced) {
+        inner.classList.add("is-revealed");
         gsap.set(".stat", { opacity: 1, y: 0 });
         numbers.forEach((el) => {
           el.textContent = el.dataset.full;
@@ -34,7 +36,12 @@ export function Stats() {
         duration: 0.7,
         ease: "power3.out",
         stagger: 0.12,
-        scrollTrigger: { trigger: scope.current, start: "top 80%" },
+        scrollTrigger: {
+          trigger: scope.current,
+          start: "top 80%",
+          onEnter: () => inner.classList.add("is-revealed"),
+        },
+        clearProps: "transform,opacity",
       });
 
       numbers.forEach((el) => {

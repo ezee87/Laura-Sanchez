@@ -1,35 +1,66 @@
-import { useRef } from "react";
-import { hero, nav } from "../../content/lauraCopy.js";
+import { Fragment, useRef } from "react";
+import { hero, nav, stats } from "../../content/lauraCopy.js";
 import { Button } from "../ui/Button.jsx";
 import { gsap, useGSAP, registerGsap } from "../../hooks/gsapSetup.js";
 import { useReducedMotion } from "../../hooks/useReducedMotion.js";
 
 registerGsap();
 
+// Two proof points from the page's own stats (total clients, years) float next to Laura.
+const BADGES = [stats[1], stats[2]];
+
 export function Hero() {
   const scope = useRef(null);
-  const imageRef = useRef(null);
   const reduced = useReducedMotion();
 
   useGSAP(
     () => {
-      // Hero carga completamente estático — sin animaciones de entrada.
-      // Solo parallax de scroll en desktop (no es animación de entrada).
+      // El hero carga estático (LCP): sin animaciones de entrada.
+      // Solo reacciona al scroll y, en desktop, al mouse (capas de profundidad).
       if (reduced) return;
 
       const mm = gsap.matchMedia();
 
-      mm.add("(min-width: 769px)", () => {
-        gsap.to(imageRef.current, {
-          yPercent: 2,
-          ease: "none",
-          scrollTrigger: {
-            trigger: scope.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
+      mm.add("(min-width: 901px)", () => {
+        const st = { trigger: scope.current, start: "top top", end: "bottom top", scrub: 0.5 };
+        gsap.to(".hero__content", { y: -110, opacity: 0, ease: "none", scrollTrigger: { ...st, end: "bottom 15%" } });
+        gsap.to(".hero__figure", { y: -40, scale: 0.96, ease: "none", scrollTrigger: st });
+        gsap.to(".hero__arch", { y: -20, scale: 1.04, opacity: 0.6, ease: "none", scrollTrigger: st });
+        gsap.to(".hero__badge-wrap--a", { y: -70, ease: "none", scrollTrigger: st });
+        gsap.to(".hero__badge-wrap--b", { y: -110, ease: "none", scrollTrigger: st });
+
+        if (!window.matchMedia("(pointer: fine)").matches) return undefined;
+        const layers = [
+          [".hero__figure", 14, 7],
+          [".hero__arch-shift", -9, -5],
+          [".hero__badge--a", 26, 16],
+          [".hero__badge--b", 34, 20],
+        ].map(([sel, dx, dy]) => {
+          const el = scope.current.querySelector(sel);
+          return {
+            dx,
+            dy,
+            x: gsap.quickTo(el, "x", { duration: 1.1, ease: "power3.out" }),
+            y: gsap.quickTo(el, "y", { duration: 1.1, ease: "power3.out" }),
+          };
         });
+        const onMove = (event) => {
+          if (window.scrollY > window.innerHeight) return;
+          const nx = event.clientX / window.innerWidth - 0.5;
+          const ny = event.clientY / window.innerHeight - 0.5;
+          layers.forEach((l) => {
+            l.x(nx * l.dx * 2);
+            l.y(ny * l.dy * 2);
+          });
+        };
+        window.addEventListener("pointermove", onMove, { passive: true });
+        return () => window.removeEventListener("pointermove", onMove);
+      });
+
+      mm.add("(max-width: 900px)", () => {
+        const st = { trigger: scope.current, start: "top top", end: "bottom top", scrub: 0.5 };
+        gsap.to(".hero__content", { y: -40, opacity: 0.3, ease: "none", scrollTrigger: st });
+        gsap.to(".hero__arch", { scale: 1.04, ease: "none", scrollTrigger: st });
       });
 
       return () => mm.revert();
@@ -38,271 +69,83 @@ export function Hero() {
   );
 
   return (
-    <section
-      className="hero"
-      ref={scope}
-      aria-label="Presentación"
-      style={{
-        height: "100svh",
-        minHeight: "100svh",
-        maxHeight: "100svh",
-        overflow: "hidden",
-        paddingBottom: 0,
-        boxSizing: "border-box",
-      }}
-    >
-      <style>
-  {`
-    @media (max-width: 768px) {
-      .hero {
-        height: auto !important;
-        min-height: 100svh !important;
-        max-height: none !important;
-        overflow: hidden !important;
-        padding: 0 !important;
-      }
+    <section className="hero" ref={scope} aria-label="Presentación">
+      <div className="hero__bg" aria-hidden="true">
+        <span className="hero__grid" />
+        <span className="hero__sun" />
+      </div>
 
-      .hero__inner {
-        min-height: 100svh !important;
-        height: auto !important;
-        max-height: none !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        padding: 24px 24px 0 !important;
-        box-sizing: border-box !important;
-      }
-
-      .hero__top {
-        width: 100% !important;
-        display: flex !important;
-        justify-content: flex-start !important;
-        align-items: flex-start !important;
-        margin: 0 !important;
-      }
-
-      .hero__eyebrow {
-        display: none !important;
-      }
-
-      .hero__brand {
-        margin: 0 !important;
-        text-align: left !important;
-        justify-self: flex-start !important;
-        align-self: flex-start !important;
-        font-size: clamp(0.95rem, 3.5vw, 1.12rem) !important;
-        line-height: 1.05 !important;
-        letter-spacing: 0.035em !important;
-      }
-
-      .hero__content {
-        width: 100% !important;
-        max-width: 100% !important;
-        align-self: stretch !important;
-        padding-top: clamp(2.4rem, 6vh, 3.5rem) !important;
-        padding-bottom: 0 !important;
-        z-index: 2 !important;
-      }
-
-      .hero__headline {
-        font-size: clamp(2.15rem, 9.4vw, 3.25rem) !important;
-        line-height: 1.22 !important;
-        letter-spacing: -0.035em !important;
-        margin-bottom: clamp(1.35rem, 3.4vh, 2rem) !important;
-      }
-
-      .hero__headline .hero__line {
-        line-height: 1.22 !important;
-      }
-
-      .hero__sub {
-        max-width: 100% !important;
-        font-size: clamp(0.98rem, 3.8vw, 1.08rem) !important;
-        line-height: 1.48 !important;
-        margin-bottom: clamp(1.45rem, 3.6vh, 2rem) !important;
-      }
-
-      .hero__cta {
-        width: 100% !important;
-        display: flex !important;
-        justify-content: flex-start !important;
-        margin-bottom: 0 !important;
-      }
-
-      .hero__media {
-        width: 100% !important;
-        flex: 0 0 auto !important;
-        min-height: 0 !important;
-        height: auto !important;
-        max-height: none !important;
-        display: flex !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
-        margin-top: clamp(1.35rem, 3.5vh, 2.2rem) !important;
-        padding-bottom: 0 !important;
-        overflow: visible !important;
-        z-index: 1 !important;
-      }
-
-      .hero__image {
-        width: min(108vw, 500px) !important;
-        max-width: none !important;
-        height: auto !important;
-        max-height: 43svh !important;
-        object-fit: contain !important;
-        object-position: bottom center !important;
-        align-self: flex-end !important;
-        margin-bottom: -3px !important;
-        display: block !important;
-        filter:
-          drop-shadow(0 0 1px rgba(255, 213, 76, 0.28))
-          drop-shadow(0 10px 20px rgba(0, 0, 0, 0.16))
-          drop-shadow(0 0 18px rgba(255, 203, 31, 0.12)) !important;
-        -webkit-filter:
-          drop-shadow(0 0 1px rgba(255, 213, 76, 0.28))
-          drop-shadow(0 10px 20px rgba(0, 0, 0, 0.16))
-          drop-shadow(0 0 18px rgba(255, 203, 31, 0.12)) !important;
-      }
-    }
-  `}
-</style>
-
-      <div className="hero__bg" aria-hidden="true" />
-      <div className="hero__glow" aria-hidden="true" />
-
-      <div
-        className="hero__inner"
-        style={{
-          height: "100%",
-          minHeight: 0,
-          maxHeight: "100%",
-          alignItems: "stretch",
-          boxSizing: "border-box",
-        }}
-      >
-        <div
-          className="hero__top"
-          data-hero
-          style={{
-            alignItems: "flex-start",
-          }}
-        >
-          <span className="hero__eyebrow">{hero.eyebrow}</span>
-
-          <a
-            className="hero__brand"
-            href="#top"
-            style={{
-              marginTop: "0.25rem",
-            }}
-          >
+      <div className="hero__inner">
+        <div className="hero__top">
+          <a className="hero__brand" href="#top">
+            <span className="hero__brand-mark" aria-hidden="true" />
             {nav.wordmark}
           </a>
         </div>
 
-        <div
-          className="hero__content"
-          style={{
-            alignSelf: "start",
-            paddingTop: "clamp(0.75rem, 1.6vh, 1.5rem)",
-            paddingBottom: "clamp(2.5rem, 5vh, 4rem)",
-            maxWidth: "820px",
-            zIndex: 2,
-          }}
-        >
-          <h1
-            className="hero__headline"
-            data-hero
-            style={{
-              fontSize: "clamp(3rem, 4.15vw, 5.25rem)",
-              lineHeight: 1.24,
-              letterSpacing: "-0.035em",
-              marginBottom: "clamp(1rem, 1.8vh, 1.5rem)",
-            }}
-          >
-            <span
-              className="hero__line"
-              style={{
-                display: "block",
-                lineHeight: 1.24,
-              }}
-            >
-              {hero.headlineParts.map((part, index) => (
-                <span
-                  key={index}
-                  className={part.highlight ? "is-gold" : undefined}
-                >
-                  {part.text}
-                </span>
-              ))}
-            </span>
+        <div className="hero__content">
+          <span className="hero__eyebrow">
+            <span className="hero__eyebrow-dot" aria-hidden="true" />
+            {hero.eyebrow}
+          </span>
+
+          <h1 className="hero__headline">
+            {hero.headlineParts.map((part, index) => (
+              <Fragment key={index}>
+                {part.highlight ? <span className="hero__mark">{part.text.trimEnd()}</span> : part.text}
+                {part.highlight && part.text.endsWith(" ") ? " " : null}
+              </Fragment>
+            ))}
           </h1>
 
-          <p
-            className="hero__sub"
-            data-hero
-            style={{
-              maxWidth: "760px",
-              marginBottom: "clamp(1.05rem, 2vh, 1.5rem)",
-              fontSize: "clamp(0.98rem, 1.12vw, 1.12rem)",
-              lineHeight: 1.45,
-            }}
-          >
-            {hero.subheadline}
-          </p>
+          <p className="hero__sub">{hero.subheadline}</p>
 
-          <div className="hero__cta" data-hero>
+          <div className="hero__actions">
             <Button />
+            <span className="hero__micro">{hero.microcopy}</span>
           </div>
         </div>
 
-        <div
-          className="hero__media"
-          data-hero
-          style={{
-            alignSelf: "stretch",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "center",
-            height: "100%",
-            minHeight: 0,
-            maxHeight: "100%",
-            marginBottom: 0,
-            paddingBottom: 0,
-            overflow: "visible",
-            zIndex: 1,
-          }}
-        >
-          <img
-            ref={imageRef}
-            className="hero__image"
-            src={hero.image}
-            alt={hero.imageAlt}
-            width={2400}
-            height={1600}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            style={{
-              width: "min(64vw, 980px)",
-              maxWidth: "none",
-              height: "auto",
-              maxHeight: "97svh",
-              objectFit: "contain",
-              objectPosition: "bottom center",
-              alignSelf: "flex-end",
-              marginBottom: "-2px",
-              display: "block",
-              filter:
-                "drop-shadow(0 0 1px rgba(255, 213, 76, 0.34)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.18)) drop-shadow(0 0 20px rgba(255, 203, 31, 0.14))",
-              WebkitFilter:
-                "drop-shadow(0 0 1px rgba(255, 213, 76, 0.34)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.18)) drop-shadow(0 0 20px rgba(255, 203, 31, 0.14))",
-              imageRendering: "auto",
-              transform: "translateZ(0)",
-              backfaceVisibility: "hidden",
-            }}
-          />
+        <div className="hero__stage">
+          <div className="hero__arch" aria-hidden="true">
+            <div className="hero__arch-shift">
+              <span className="hero__arch-fill" />
+              <span className="hero__arch-rings" />
+              <span className="hero__orbit" />
+            </div>
+          </div>
+
+          <div className="hero__figure">
+            <img
+              className="hero__image"
+              src={hero.image}
+              alt={hero.imageAlt}
+              width={2400}
+              height={1600}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </div>
+
+          {BADGES.map((stat, i) => {
+            const key = i === 0 ? "a" : "b";
+            return (
+              <div className={`hero__badge-wrap hero__badge-wrap--${key}`} key={stat.label} aria-hidden="true">
+                <div className={`hero__badge hero__badge--${key}`}>
+                  <div className="hero__badge-float">
+                    <span className="hero__badge-value">{stat.value}</span>
+                    <span className="hero__badge-label">{stat.label}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
+
+        <span className="hero__scroll" aria-hidden="true">
+          <span className="hero__scroll-dot" />
+        </span>
       </div>
     </section>
   );

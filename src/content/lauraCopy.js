@@ -171,6 +171,8 @@ export const objectives = {
 };
 
 export const calendar = {
+  // Section heading above the booking card.
+  sectionTitle: "El primer paso hacia tu libertad",
   title: "Agendá tu llamada estratégica",
   subtitle:
     "Si tu negocio depende 100% de vos, si necesitás reorganizar tu proyecto, o si querés cambiar la forma en la que vivís y trabajás, llegaste al lugar indicado.",

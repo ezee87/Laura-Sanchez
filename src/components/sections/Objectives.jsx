@@ -24,14 +24,17 @@ export function Objectives() {
           {objectives.title}
         </SectionTitle>
 
-        <div className="objectives__statement" data-reveal="up">
-          <span className="objectives__statement-label">
+        <div className="objectives__statement">
+          <span className="objectives__statement-bar" aria-hidden="true" data-reveal="fade" />
+          <span className="objectives__statement-label" data-reveal="fade">
             Ingeniería inversa
           </span>
 
           <div className="objectives__statement-copy">
             {introLines.map((line, index) => (
-              <p key={index}>{line}</p>
+              <p key={index} data-reveal="up" data-reveal-delay={0.12 + index * 0.12}>
+                {line}
+              </p>
             ))}
           </div>
         </div>
@@ -40,10 +43,10 @@ export function Objectives() {
           {objectives.items.map((item, index) => (
             <PremiumCard
               key={item.number}
-              tone="dark"
+              tone="light"
               className="objective"
               data-reveal="scale"
-              data-reveal-delay={index * 0.08}
+              data-reveal-delay={index * 0.12}
             >
               <span className="objective__number" aria-hidden="true">
                 {item.number}

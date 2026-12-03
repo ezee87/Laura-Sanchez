@@ -1,4 +1,7 @@
+import { SplitWords } from "./SplitWords.jsx";
+
 // Reusable section heading with optional eyebrow and alignment.
+// The heading animates word by word as it enters the viewport.
 export function SectionTitle({
   children,
   eyebrow,
@@ -13,8 +16,8 @@ export function SectionTitle({
           {eyebrow}
         </span>
       ) : null}
-      <h2 className="section-title__heading" data-reveal="up">
-        {children}
+      <h2 className="section-title__heading" data-reveal="words">
+        <SplitWords text={children} />
       </h2>
     </header>
   );

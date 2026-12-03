@@ -1,5 +1,6 @@
 import { whatIs } from "../../content/lauraCopy.js";
 import { Button } from "../ui/Button.jsx";
+import { SplitWords } from "../ui/SplitWords.jsx";
 import { useGsapReveal } from "../../hooks/useGsapReveal.js";
 
 export function WhatIs() {
@@ -9,8 +10,8 @@ export function WhatIs() {
     <section className="what-is" id="what-is" ref={scope} aria-label="Qué es el Coaching de Alto Impacto">
       <div className="what-is__inner">
         <div className="what-is__content">
-          <h2 className="what-is__title" data-reveal="up">
-            {whatIs.title}
+          <h2 className="what-is__title" data-reveal="words">
+            <SplitWords text={whatIs.title} />
           </h2>
 
           {whatIs.paragraphs.map((segments, pIndex) => (
@@ -30,8 +31,11 @@ export function WhatIs() {
           </div>
         </div>
 
-        <div className="what-is__media" data-reveal="right">
-          <div className="what-is__halo" aria-hidden="true" />
+        <div className="what-is__media" data-reveal="mask" data-tilt>
+          <div className="what-is__halo" aria-hidden="true" data-parallax="36" />
+          <div className="what-is__ring" aria-hidden="true">
+            <span className="what-is__ring-line" data-parallax="-26" />
+          </div>
           <img
             className="what-is__image"
             src={whatIs.image}

@@ -11,22 +11,9 @@ import { AboutLaura } from "./components/sections/AboutLaura.jsx";
 import { FAQ } from "./components/sections/FAQ.jsx";
 import { ThankYouPage } from "./components/pages/ThankYouPage.jsx";
 
-function getVariant() {
-  if (typeof window === "undefined") return "A";
-  const params = new URLSearchParams(window.location.search);
-  const forced = params.get("variant");
-  if (forced === "A" || forced === "B") {
-    localStorage.setItem("landing_variant", forced);
-    return forced;
-  }
-  const stored = localStorage.getItem("landing_variant");
-  if (stored === "A" || stored === "B") return stored;
-  const assigned = Math.random() < 0.5 ? "A" : "B";
-  localStorage.setItem("landing_variant", assigned);
-  return assigned;
-}
-
-const variant = getVariant();
+// A/B test deshabilitado: la landing siempre muestra la variante A.
+// (La variante B — funnel corto — queda desactivada.)
+const variant = "A";
 
 export default function App() {
   const pathname =
@@ -44,20 +31,6 @@ export default function App() {
 
   if (pathname === "/thank-you-page") {
     return <ThankYouPage />;
-  }
-
-  // Variante B: funnel corto
-  if (variant === "B") {
-    return (
-      <PageShell>
-        <Hero />
-        <LogoMarquee />
-        <CalendarSection variant={variant} />
-        <AboutLaura />
-        <Stats />
-        <FAQ />
-      </PageShell>
-    );
   }
 
   // Variante A: página completa — Stats movido debajo de Situations

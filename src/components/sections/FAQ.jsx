@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { faq } from "../../content/lauraCopy.js";
 import { SectionTitle } from "../ui/SectionTitle.jsx";
-import { useGsapStagger } from "../../hooks/useGsapReveal.js";
+import { useGsapReveal, useGsapStagger } from "../../hooks/useGsapReveal.js";
 
 function FaqRow({ item, index, open, onToggle }) {
   const panelRef = useRef(null);
@@ -44,11 +44,12 @@ function FaqRow({ item, index, open, onToggle }) {
 export function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
   const scope = useGsapStagger(".faq__item", { y: 32, stagger: 0.08 });
+  const titleScope = useGsapReveal();
 
   return (
     <section className="faq" ref={scope} aria-label="Preguntas frecuentes">
-      <div className="faq__inner">
-        <SectionTitle align="center" tone="invert">
+      <div className="faq__inner" ref={titleScope}>
+        <SectionTitle align="center" tone="dark">
           {faq.title}
         </SectionTitle>
 

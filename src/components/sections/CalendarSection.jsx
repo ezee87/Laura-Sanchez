@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { calendar, CALENDAR_ID } from "../../content/lauraCopy.js";
-import { useGsapReveal } from "../../hooks/useGsapReveal.js";
+import { calendar, hero, CALENDAR_ID } from "../../content/lauraCopy.js";
+import { SectionTitle } from "../ui/SectionTitle.jsx";
+import { useGsapReveal, gsap, ScrollTrigger } from "../../hooks/useGsapReveal.js";
+import { useGSAP } from "../../hooks/gsapSetup.js";
+import { useReducedMotion } from "../../hooks/useReducedMotion.js";
 
 const fields = [
   { name: "name", label: "Nombre y Apellido", type: "text", autoComplete: "name" },
@@ -29,6 +32,43 @@ const emptyForm = Object.fromEntries([...fields, ...questions].map(({ name }) =>
 
 export function CalendarSection({ variant = "A" }) {
   const scope = useGsapReveal();
+  const reduced = useReducedMotion();
+
+  // The destination of the journey: the booking card rises into place as the
+  // reader arrives, and the section glows while it is in view.
+  useGSAP(
+    () => {
+      const section = scope.current;
+      const card = section?.querySelector(".calendar__card");
+      if (!card) return;
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 70%",
+        end: "bottom 30%",
+        toggleClass: "is-arrived",
+      });
+
+      if (reduced) return;
+
+      gsap.fromTo(
+        card,
+        { y: 50, opacity: 0.4 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 90%",
+            end: "top 35%",
+            scrub: 0.6,
+          },
+        }
+      );
+    },
+    { scope, dependencies: [reduced] }
+  );
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(emptyForm);
   const [day, setDay] = useState(null);
@@ -76,7 +116,17 @@ export function CalendarSection({ variant = "A" }) {
   return (
     <section className="calendar" id={CALENDAR_ID} ref={scope} aria-label="Agendá tu llamada">
       <div className="calendar__inner">
-        <div className="calendar__card" data-reveal="up">
+        <header className="calendar__head">
+          <span className="calendar__eyebrow" data-reveal="fade">
+            <span className="calendar__eyebrow-dot" aria-hidden="true" />
+            {hero.microcopy}
+          </span>
+          <SectionTitle align="center" tone="dark">
+            {calendar.sectionTitle}
+          </SectionTitle>
+        </header>
+
+        <div className="calendar__card">
           <aside className="calendar__side">
             <div className="calendar__avatar"><img src={calendar.avatar} alt={calendar.avatarAlt} loading="lazy" decoding="async" /></div>
             <p className="calendar__side-title">Agendá tu llamada estratégica</p>
